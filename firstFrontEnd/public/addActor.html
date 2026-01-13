@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.14.0/css/all.css"
+        integrity="sha384-HzLeBuhoNPvSl5KYnjx0BT+WB0QEEqLprO+NBkkk5gbc67FTaL7XIGa2w1L0Xbgc" crossorigin="anonymous">
+    <title>Homepage</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link href="css/style.css" rel="stylesheet" />
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            //populate userJsonData into the form
+
+
+            //handle the click event of Update button
+            $("#Add").click(function () {
+                
+
+
+                const nfirst_name = $("#first_name").val()
+                const nlast_name = $("#last_name").val()
+                const tmpToken = localStorage.getItem('token')
+
+                const dataObj = {
+                    first_name: nfirst_name,
+                    last_name: nlast_name,
+                }
+                const data = JSON.stringify(dataObj)
+
+
+                $.ajax({
+                    headers: { "authorization": "Bearer " + tmpToken },
+                    url: "http://localhost:8081/actors",
+                    type: "POST",
+                    data: data,
+                    contentType: "application/json;charset=utf-8",
+                    dataType: "json",
+                    success: function (data, textStatus, xhr) {
+                        if (data != null) {
+                            alert("New actor added successfully")
+                        }
+                        else {
+                            alert("error")
+                        }
+                    },
+                    error: function (xhr, textStatus, errorThrown) {
+                        alert("New actor cannot be added")
+                    }
+
+                })
+
+            })
+
+            $("#Logout").click(function () {
+                window.localStorage.clear()
+                window.location.assign("http://localhost:3001/homepage.html")
+            })
+
+
+        })
+    </script>
+
+</head>
+
+<body class="background">
+    <ul>
+        <li><a href="homepageStaff.html">Homepage</a></li>
+        <li><a href="addActor.html">Add Actor</a></li>
+        <li><a href="addCustomer.html">Add Customer</a></li>
+        <li><a href="updateCustomer.html">Update Customer</a></li>
+        <li style="float:right"><a class="active" id="Logout">Log out</a></li>
+    </ul>
+
+    <div class="login-form">
+        <form action="">
+            <div class="form-box">
+                <h2 class="text-center">Add New Actor</h2>
+                <div class="form-group">
+                    <div for="first_name"><b>First Name:</b></div>
+                    <input type="text" class="form-control " name="first_name" id="first_name" required="required">
+                </div>
+                <div class="form-group">
+                    <div for="last_name"><b>Last Name:</b></div>
+                    <input type="text" class="form-control" id="last_name" required="required">
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn" id="Add">Add</button>
+                </div>
+            </div>
+            <p><span id="msg"></span></p>
+        </form>
+    </div>
+</body>
+
+</html>

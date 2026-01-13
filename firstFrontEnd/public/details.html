@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.14.0/css/all.css"
+        integrity="sha384-HzLeBuhoNPvSl5KYnjx0BT+WB0QEEqLprO+NBkkk5gbc67FTaL7XIGa2w1L0Xbgc" crossorigin="anonymous">
+    <title>Homepage</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link href="css/style.css" rel="stylesheet" />
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            const film_id = localStorage.getItem('film_id')
+            console.log("film_id" + film_id);
+            var result2 = ""
+            if (film_id != null) {
+
+                $.ajax({
+                    url: `http://localhost:8081/review/${film_id}`,
+                    type: "GET",
+                    dataType: "json",
+                    success: function (data, textStatus, xhr) {
+                        if (data != null) {
+
+
+                            for (let i = 0; i < data.length; i++) {
+                                result2 +=
+                                    `<h2>Review ${[i + 1]}:</h2>
+                                    <h3>${data[i].content}</h3>
+                                    <h3>${data[i].score}</h3><br>`
+                            }
+
+                            $("#review").html(result2)
+                        }
+                        else {
+                            console.log("data is null")
+                        }
+                    },
+                    error: function (xhr, textStatus, errorThrown) {
+                        console.log("Error in operation")
+                    },
+                })
+
+                $.ajax({
+                    url: `http://localhost:8081/film/${film_id}`,
+                    type: "GET",
+                    dataType: "json",
+                    success: function (data, textStatus, xhr) {
+                        if (data != null) {
+                            let option = ""
+
+                            option += `
+        <div class="search-result2">
+            <div >
+                <h2>Title :</h2>
+                <h3>${data[0].title}</h3><br>
+            </div>
+            <div >
+                <h2>Category :</h2>
+                <h3>${data[0].name}</h3><br>
+            </div>
+            <div >
+                <h2>Release Year :</h2>
+                <h3>${data[0].release_year}</h3><br>
+            </div>
+            <div >
+                <h2>Description :</h2>
+                <h3>${data[0].description}</h3><br>
+            </div>
+            <div >
+                <h2>Rating :</h2>
+                <h3>${data[0].rating}</h3><br>  
+            </div>
+            <h2>Actor(s) :</h2>`
+                            let result = ""
+                            for (let i = 0; i < data.length; i++) {
+                                result +=
+                                    `
+            <div class="search-container">
+                <h3>${data[i].first_name} ${data[i].last_name}</h3><br>
+            </div><br>`
+                            }
+                            const div = option + result + result2 + `</div>`
+                            $("#more").html(div)
+                        }
+                        else {
+                            console.log("data is null")
+                        }
+                    },
+                    error: function (xhr, textStatus, errorThrown) {
+                        console.log("Error in operation")
+                    },
+                })
+
+                $("#Submit").click(function () {
+
+                    const content = $("#content").val()
+                    const score = $("#score").val()
+
+
+                    const dataObj = {
+                        film_id: film_id,
+                        content: content,
+                        score: score
+                    }
+
+                    const data = JSON.stringify(dataObj)
+
+                    $.ajax({
+                        url: `http://localhost:8081/review`,
+                        type: "POST",
+                        data: data,
+                        contentType: "application/json;charset=utf-8",
+                        dataType: "json",
+                        success: function (data, textStatus, xhr) {
+
+                            if (data != null) {
+                                alert("Submitted")
+
+                            }
+                            else {
+                                alert("error")
+                            }
+                        },
+                        error: function (xhr, textStatus, errorThrown) {
+                            alert("New actor cannot be added")
+                        }
+
+                    })
+                })
+            }
+
+
+        })
+    </script>
+
+</head>
+
+<body class="background">
+    <ul>
+        <li><a href="homepage.html">Homepage</a></li>
+
+    </ul>
+    <div>
+        <div style="text-align: right; margin-top: 10px; margin-right: 10px;">
+            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#reviewModal">
+                Give Review
+            </button>
+        </div>>
+        <div class="modal fade" id="reviewModal" tabindex="-1" role="dialog" aria-labelledby="reviewModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title" id="reviewModalLabel">Leave a Review</h3>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- Add your review form here -->
+                        <form>
+                            <div class="form-group">
+                                <label for="review">Review:</label>
+                                <textarea class="form-control" id="content" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="score">Score:</label>
+                                <select class="form-control" id="score">
+                                    <option value=""></option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                    <option value="9">9</option>
+                                    <option value="10">10</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" id="Submit">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="more">
+        <div class="search-result2">
+            <div>
+                <h2>title</h2>
+            </div>
+            <div>
+                <h2>name</h2>
+            </div>
+            <div>
+                <h2>release_year</h2>
+            </div>
+            <div>
+                <h2>description</h2>
+            </div>
+            <div>
+                <h2>rating</h2>
+            </div>
+            <div class="search-container">
+                <h3>first_name</h3>
+                <h3>last_name</h3>
+            </div>
+            <div class="search-container">
+                <h3>content</h3><br>
+                <h3>score</h3>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

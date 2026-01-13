@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.14.0/css/all.css"
+        integrity="sha384-HzLeBuhoNPvSl5KYnjx0BT+WB0QEEqLprO+NBkkk5gbc67FTaL7XIGa2w1L0Xbgc" crossorigin="anonymous">
+    <title>Homepage</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link href="css/style.css" rel="stylesheet" />
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function () {
+          
+            const data = JSON.parse(localStorage.getItem('data'))
+            console.log("data: ", data)
+            if (data) {
+                
+                let result = ""
+                for (let i = 0; i < data.length; i++) {
+                    result +=
+                        `
+                        <div class="search-result row">
+                            <div class="search-container col">
+                                <h2>${data[i].title}</h2>
+                                </div>
+                            <div class="search-container">
+                                <h4>${data[i].release_year}</h4>
+                            </div>
+                            <div class="search-container">
+                                <h4>${data[i].rating}</h4>
+                            </div>
+                            <div class="card-footer text-muted">
+						        <a href="moreDetails.html" class="btn btn-primary" id="View" class="View" onClick="filmID(${data[i].film_id})">View</a>
+					        </div>
+                        </div>`
+                }
+                $("#list").html(result)
+            }
+            else {
+                console.log("data is null")
+                alert("data is null")
+            }
+            
+            filmID = function (film_id) {
+                localStorage.setItem('film_id', JSON.stringify(film_id))
+                window.location.assign("http://localhost:3001/moreDetails.html")
+            }
+        })
+    </script>
+
+</head>
+
+<body class="background">
+    <ul>
+        <li><a href="homepageStaff.html">Homepage</a></li>
+        <li><a href="addActor.html">Add Actor</a></li>
+        <li><a href="addCustomer.html">Add Customer</a></li>
+        <li><a href="updateCustomer.html">Update Customer</a></li>
+    </ul>
+    <div id="list">
+        <div class="search-result ">
+            <div class="search-container">
+                <h2>Title</h2>
+            </div>
+            <div class="search-container">
+                <h4>Release year</h4>
+            </div>
+            <div class="search-container">
+                <h4>Rating</h4>
+            </div>
+            <div class="card-footer text-muted">
+                <a href="moreDetails.html?film_id=1" class="btn btn-primary" id="View" class="View">View</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
